@@ -8,7 +8,9 @@ A Python and Streamlit application backed by SQLite for tracking budget standard
 - **Repository Layer:** Isolates SQL queries in `repository.py` away from UI rendering in `main.py`.
 - **Period-Based Reporting:** Filter and review variance tables by accounting period (e.g., `2026-12`).
 - **Variance Classification:** Evaluates $\text{Variance} = \text{Actual Cost} - \text{Budgeted Cost}$ via `core_analytics.py`.
-
+---
+Live link https://costvariancecalulator-iw6go5mk3isbtn97eg84rw.streamlit.app/
+---
 ## Project Structure
 
 ```text
