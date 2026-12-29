@@ -1,11 +1,49 @@
 from pathlib import Path
 import sqlite3
 
+_SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS cost_standards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    period TEXT NOT NULL,
+    category TEXT NOT NULL,
+    standard_qty REAL NOT NULL,
+    standard_unit_cost REAL NOT NULL,
+    UNIQUE(period, category)
+);
+
+CREATE TABLE IF NOT EXISTS actual_costs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    standard_id INTEGER NOT NULL,
+    entry_date TEXT NOT NULL,
+    actual_qty REAL NOT NULL,
+    actual_unit_cost REAL NOT NULL,
+    import_key TEXT UNIQUE,
+    FOREIGN KEY (standard_id) REFERENCES cost_standards(id)
+);
+"""
+
+_INITIALIZED_DBS: set[str] = set()
+
 
 def _connect(db_path: str | Path = "variance.db") -> sqlite3.Connection:
-    conn = sqlite3.connect(db_path)
+    resolved_key: str | None = None
+    if str(db_path) != ":memory:":
+        path = Path(db_path).resolve()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        resolved_key = str(path)
+        conn = sqlite3.connect(path)
+    else:
+        conn = sqlite3.connect(":memory:")
+
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
+
+    if resolved_key is None or resolved_key not in _INITIALIZED_DBS:
+        conn.executescript(_SCHEMA_SQL)
+        conn.commit()
+        if resolved_key is not None:
+            _INITIALIZED_DBS.add(resolved_key)
+
     return conn
 
 
